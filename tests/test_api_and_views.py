@@ -7,6 +7,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from jobs.models import GeneratedDocument, Job
+from profiles.models import Fact, Profile
 
 from .factories import GERMAN_JOB, GOOD_JOB, make_profile
 
@@ -53,6 +54,7 @@ class ApiTests(TestCase):
         self.assertTrue(self.client.get(f"/api/jobs/{job.id}/").data["cv_version"].endswith(".docx"))
 
     def test_profile_endpoint_lists_unconfirmed_items(self):
+        Fact.objects.create(profile=Profile.get_active(), key="Salary", value="?", confirmed=False)
         resp = self.client.get("/api/profile/")
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.data["results"][0]["unconfirmed"] if "results" in resp.data else resp.data[0]["unconfirmed"])
