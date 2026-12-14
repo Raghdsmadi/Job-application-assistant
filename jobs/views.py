@@ -4,6 +4,7 @@ from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Count
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -11,7 +12,7 @@ from profiles.models import Profile
 
 from .forms import CVForm, JobIntakeForm, LetterForm, TrackerForm
 from . import regions
-from .models import Job
+from .models import GeneratedDocument, Job
 from .services import intake, workflow
 from .services.jobs import create_job
 
@@ -21,7 +22,7 @@ def owner_only(view):
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        if settings.REQUIRE_LOGIN and not request.user.is_authenticated:
+        if settings.REQUIRE_LOGIN and not (request.user.is_authenticated and request.user.is_staff):
             return redirect_to_login(request.get_full_path())
         return view(request, *args, **kwargs)
 
@@ -143,3 +144,13 @@ def job_delete(request, pk):
     job.delete()
     messages.success(request, f"Deleted {job}.")
     return redirect("job_list")
+
+
+@owner_only
+def document_download(request, pk):
+    doc = get_object_or_404(GeneratedDocument, pk=pk)
+    try:
+        handle = doc.file.open("rb")
+    except FileNotFoundError as exc:
+        raise Http404("File missing") from exc
+    return FileResponse(handle, as_attachment=True, filename=doc.filename)

@@ -41,7 +41,7 @@
     {% for doc in documents %}
       <div class="doc">
         <div class="row-between">
-          <a href="{{ doc.file.url }}">{{ doc.filename }}</a>
+          <a href="{% url 'document_download' doc.pk %}">{{ doc.filename }}</a>
           <span class="muted small">{{ doc.get_kind_display }} · {{ doc.created_at|date:"d M H:i" }}</span>
         </div>
         {% if doc.to_confirm %}

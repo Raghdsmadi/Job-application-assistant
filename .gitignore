@@ -10,3 +10,4 @@ htmlcov/
 .DS_Store
 # Personal profile data stays local; the repo ships an example file.
 data/profile_seed.json
+staticfiles/

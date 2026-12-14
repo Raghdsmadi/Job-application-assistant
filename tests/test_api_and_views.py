@@ -92,3 +92,25 @@ class ViewTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         job.refresh_from_db()
         self.assertEqual(job.status, "interview")
+
+
+@override_settings(LLM_ENABLED=False, MEDIA_ROOT=MEDIA, REQUIRE_LOGIN=True)
+class PrivateDocumentTests(TestCase):
+    def setUp(self):
+        make_profile()
+        self.job = Job.objects.create(title="Support", company="Acme", description=GOOD_JOB)
+        from jobs.services import workflow
+
+        self.doc = workflow.generate_cv(self.job, "classic")
+        self.url = reverse("document_download", args=[self.doc.pk])
+
+    def test_anonymous_and_non_staff_users_cannot_download(self):
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.client.force_login(User.objects.create_user("someone"))
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_owner_can_download(self):
+        self.client.force_login(User.objects.create_user("owner", is_staff=True))
+        resp = self.client.get(self.url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("attachment", resp["Content-Disposition"])

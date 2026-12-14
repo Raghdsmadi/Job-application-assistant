@@ -42,3 +42,4 @@ pre { white-space: pre-wrap; font: 13px/1.5 Arial, sans-serif; }
 .tabs a { padding: .5rem 1rem; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; font-weight: bold; }
 .tabs a.active { color: var(--maroon); border-bottom-color: var(--maroon); }
 .region-note { background: #f3eded; padding: .4rem .7rem; border-radius: 6px; }
+.logout { display: inline; margin-left: 1rem; } .logout button { background: none; border: 0; color: var(--maroon); cursor: pointer; font: inherit; padding: 0; }

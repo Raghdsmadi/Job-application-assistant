@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from .models import FitCheck, GeneratedDocument, Job
@@ -14,9 +15,16 @@ class FitCheckSerializer(serializers.ModelSerializer):
 
 
 class DocumentSerializer(serializers.ModelSerializer):
+    download_url = serializers.SerializerMethodField()
+
     class Meta:
         model = GeneratedDocument
-        fields = ["id", "kind", "template", "file", "text", "to_confirm", "created_at"]
+        fields = ["id", "kind", "template", "download_url", "text", "to_confirm", "created_at"]
+
+    def get_download_url(self, obj):
+        url = reverse("document_download", args=[obj.pk])
+        request = self.context.get("request")
+        return request.build_absolute_uri(url) if request else url
 
 
 class JobSerializer(serializers.ModelSerializer):

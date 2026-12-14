@@ -88,6 +88,18 @@ Set `ANTHROPIC_API_KEY` in `.env` to turn on the richer fit check, the tailored 
 
 Install [LibreOffice](https://www.libreoffice.org/) so the CV can be rendered and trimmed to one page. Without it, the CV is generated with the default number of bullets.
 
+## Deployment
+
+Set `DJANGO_DEBUG=false`, a long random `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`, then:
+
+```bash
+python manage.py migrate
+python manage.py collectstatic --noinput
+gunicorn config.wsgi
+```
+
+With `DJANGO_DEBUG=false` every page requires a staff login, and generated CVs are only downloadable through a login-checked view (they are never served as public media). Static files are served by WhiteNoise. `DATABASE_URL` switches from SQLite to PostgreSQL.
+
 ## API
 
 All endpoints need an authenticated user (session or basic auth).
