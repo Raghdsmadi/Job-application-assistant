@@ -98,6 +98,8 @@ python manage.py collectstatic --noinput
 gunicorn config.wsgi
 ```
 
+On PythonAnywhere, clone the repository in a Bash console and run `bash scripts/pythonanywhere_setup.sh`; it creates the virtualenv, a production `.env`, the database and the WSGI file. Then add a web app with manual configuration (Python 3.13), point it at `~/.virtualenvs/jobs`, map `/static/` to `staticfiles/`, and reload.
+
 With `DJANGO_DEBUG=false` every page requires a staff login, and generated CVs are only downloadable through a login-checked view (they are never served as public media). Static files are served by WhiteNoise. `DATABASE_URL` switches from SQLite to PostgreSQL.
 
 ## API
