@@ -1,0 +1,30 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Application Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'job_list' %}">Job Application Assistant</a>
+    <nav>
+      <a href="{% url 'job_list' %}">Tracker</a>
+      <a href="{% url 'job_new' %}" class="button">+ Add job</a>
+      <a href="{% url 'profile_detail' %}">Profile</a>
+      <a href="{% url 'admin:index' %}">Admin</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}<div class="flash {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    Fit checks: {% if llm_enabled %}rules + LLM ({{ llm_model }}){% else %}rules only (set ANTHROPIC_API_KEY to enable the LLM){% endif %}
+    · Applications are always submitted by you.
+  </footer>
+</body>
+</html>

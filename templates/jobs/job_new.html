@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add job{% endblock %}
+{% block content %}
+<h1>Add a job</h1>
+<p class="muted">Paste the post text, or a link to it. Many boards (LinkedIn especially) block automatic downloads, so pasting the text is the most reliable.</p>
+<form method="post" class="card form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <label>Job link {{ form.url }}</label>{{ form.url.errors }}
+  <label>Job post text {{ form.description }}</label>{{ form.description.errors }}
+  <div class="grid3">
+    <label>Title <small class="muted">(optional)</small> {{ form.title }}</label>
+    <label>Company <small class="muted">(optional)</small> {{ form.company }}</label>
+    <label>Location <small class="muted">(optional)</small> {{ form.location }}</label>
+  </div>
+  <button type="submit" class="button">Save and check fit</button>
+</form>
+{% endblock %}

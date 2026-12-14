@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not profile %}
+  <div class="flash warning">No profile loaded yet. Run <code>python manage.py seed_profile</code>.</div>
+{% endif %}
+<div class="row-between">
+  <h1>Tracker</h1>
+  <a class="button" href="{% url 'job_new' %}">+ Add job</a>
+</div>
+<div class="filters">
+  <a href="{% url 'job_list' %}" class="{% if not status %}active{% endif %}">All</a>
+  {% for value, label, n in statuses %}
+    <a href="?status={{ value }}" class="{% if status == value %}active{% endif %}">{{ label }} ({{ n }})</a>
+  {% endfor %}
+</div>
+{% if jobs %}
+<table class="table">
+  <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Fit</th><th>Status</th><th>Applied</th><th>CV version</th></tr></thead>
+  <tbody>
+  {% for job in jobs %}
+    <tr>
+      <td><a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a></td>
+      <td>{{ job.company }}</td>
+      <td>{{ job.location|default:"-" }}</td>
+      <td>{% include "jobs/_verdict.html" with verdict=job.verdict %}</td>
+      <td><span class="status {{ job.status }}">{{ job.get_status_display }}</span></td>
+      <td>{{ job.date_applied|date:"d M Y"|default:"-" }}</td>
+      <td class="muted small">{{ job.cv_version|default:"-" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="empty">No jobs yet. <a href="{% url 'job_new' %}">Add the first one.</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="row-between">
+  <div>
+    <h1>{{ job.title }}</h1>
+    <p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.url %} · <a href="{{ job.url }}" target="_blank" rel="noopener">Open post</a>{% endif %}</p>
+  </div>
+  {% include "jobs/_verdict.html" with verdict=job.verdict %}
+</div>
+
+<div class="cols">
+  <section class="card">
+    <div class="row-between">
+      <h2>Fit check</h2>
+      <form method="post" action="{% url 'job_fit_check' job.pk %}">{% csrf_token %}<button class="button ghost">Re-run</button></form>
+    </div>
+    {% if check %}
+      <p><strong>{{ check.summary }}</strong></p>
+      <p class="muted small">Skill match {{ check.score }}% · {{ check.get_method_display }} · {{ check.created_at|date:"d M Y H:i" }}</p>
+      {% if check.hard_blockers %}<h3 class="red">Hard blockers</h3><ul>{% for b in check.hard_blockers %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+      {% if check.concerns %}<h3 class="amber">Concerns</h3><ul>{% for c in check.concerns %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+      {% if check.strengths %}<h3 class="green">Strengths</h3><ul>{% for s in check.strengths %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if check.missing_skills %}<h3>Not in your profile</h3><p>{{ check.missing_skills|join:", " }}</p>{% endif %}
+    {% else %}
+      <p class="muted">No fit check yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Documents</h2>
+    <form method="post" action="{% url 'job_generate_cv' job.pk %}" class="inline">
+      {% csrf_token %}{{ cv_form.template }} <button class="button">Generate CV (.docx)</button>
+    </form>
+    <form method="post" action="{% url 'job_generate_letter' job.pk %}" class="inline">
+      {% csrf_token %}{{ letter_form.kind }} <button class="button">Draft letter</button>
+    </form>
+    {% for doc in documents %}
+      <div class="doc">
+        <div class="row-between">
+          <a href="{{ doc.file.url }}">{{ doc.filename }}</a>
+          <span class="muted small">{{ doc.get_kind_display }} · {{ doc.created_at|date:"d M H:i" }}</span>
+        </div>
+        {% if doc.to_confirm %}
+          <div class="confirm"><strong>Check before sending:</strong><ul>{% for item in doc.to_confirm %}<li>{{ item }}</li>{% endfor %}</ul></div>
+        {% endif %}
+        {% if doc.text %}<details><summary>Show text</summary><pre>{{ doc.text }}</pre></details>{% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">Nothing generated yet.</p>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Tracker</h2>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <div class="grid3">
+      <label>Status {{ form.status }}</label>
+      <label>Date applied {{ form.date_applied }}</label>
+      <label>Link {{ form.url }}</label>
+      <label>Title {{ form.title }}</label>
+      <label>Company {{ form.company }}</label>
+      <label>Location {{ form.location }}</label>
+    </div>
+    <label>Notes {{ form.notes }}</label>
+    {{ form.errors }}
+    <button class="button">Save</button>
+  </form>
+</section>
+
+<details class="card"><summary>Job post text</summary><pre>{{ job.description }}</pre></details>
+
+<form method="post" action="{% url 'job_delete' job.pk %}" class="danger-zone">{% csrf_token %}<button class="button ghost red">Delete this job</button></form>
+{% endblock %}

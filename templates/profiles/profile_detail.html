@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+{% if not profile %}
+  <p class="empty">No profile yet. Run <code>python manage.py seed_profile</code>.</p>
+{% else %}
+<div class="row-between">
+  <div><h1>{{ profile.full_name }}</h1><p class="muted">{{ profile.headline }}</p></div>
+  <a class="button ghost" href="{% url 'admin:profiles_profile_change' profile.pk %}">Edit in admin</a>
+</div>
+<p class="muted small">This profile is the only source for CVs and letters. Nothing is added that is not here.</p>
+{% if unconfirmed %}
+  <div class="confirm card"><strong>Waiting for your confirmation ({{ unconfirmed|length }}):</strong>
+    <ul>{% for item in unconfirmed %}<li>{{ item }}</li>{% endfor %}</ul>
+    <p class="small muted">Unconfirmed items are never put on a CV. Mark them confirmed in the admin once they are right.</p>
+  </div>
+{% endif %}
+<div class="cols">
+  <section class="card">
+    <h2>Basics</h2>
+    <p>{{ profile.location }}<br>{{ profile.email }} · {{ profile.phone }}</p>
+    <p>{{ profile.years_experience }} years of experience · Targets: {{ profile.target_locations|join:", " }}<br>
+      Work authorization: {{ profile.work_authorizations|join:", "|default:"-" }} · Needs sponsorship abroad: {{ profile.needs_sponsorship_abroad|yesno }}</p>
+    <h2>Summary</h2><p>{{ profile.summary }}</p>
+    <h2>Skills</h2>
+    {% for g in profile.skill_groups.all %}<p><strong>{{ g.name }}:</strong> {{ g.skills|join:", " }}</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Experience</h2>
+    {% for e in profile.experiences.all %}
+      <h3>{{ e.title }}, {{ e.company }}</h3><p class="muted small">{{ e.location }} · {{ e.start }} - {{ e.end }}</p>
+      <ul>{% for b in e.bullets.all %}<li>{{ b.text }}</li>{% endfor %}</ul>
+    {% endfor %}
+    <h2>Education and certifications</h2>
+    <ul>{% for c in profile.credentials.all %}<li>{{ c.name }}{% if c.issuer %}, {{ c.issuer }}{% endif %}{% if c.date %} ({{ c.date }}){% endif %}</li>{% endfor %}</ul>
+    <h2>Languages</h2>
+    <p>{% for l in profile.languages.all %}{{ l }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
