@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+db.sqlite3
+media/
+.coverage
+htmlcov/
+.DS_Store
+# Personal profile data stays local; the repo ships an example file.
+data/profile_seed.json
