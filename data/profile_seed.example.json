@@ -1,0 +1,311 @@
+{
+  "full_name": "Jane Example",
+  "headline": "Technical Support Consultant | Enterprise Applications, Integrations & IT Support",
+  "location": "Amman, Jordan (open to relocation)",
+  "email": "jane@example.com",
+  "phone": "+000 00 000 0000",
+  "linkedin_url": "https://www.linkedin.com/in/example/",
+  "github_url": "https://github.com/example",
+  "summary": "Technical Support Consultant with 3.5+ years of experience implementing and supporting enterprise applications, ERP and asset management systems for government and private organizations in Jordan, Saudi Arabia, Bahrain, the UAE and Iraq. More than half of my clients are government or government-affiliated entities. My work covers the full cycle: gathering requirements, configuring systems, building integrations and automations, testing, go-live, upgrades, user training and day-to-day support. I also handle IT support for users, devices and servers, and I have a networking background from 900+ hours of CCNA training. I communicate clearly in Arabic and English with users, managers, vendors and technical teams.",
+  "years_experience": "3.5",
+  "open_to_relocation": true,
+  "target_locations": [
+    "Europe",
+    "Dubai",
+    "UAE",
+    "Remote"
+  ],
+  "work_authorizations": [
+    "Jordan"
+  ],
+  "needs_sponsorship_abroad": true,
+  "skill_groups": [
+    {
+      "name": "Enterprise applications",
+      "skills": [
+        "Infor EAM",
+        "Infor LN",
+        "Infor FSM",
+        "Infor Birst",
+        "Salesforce",
+        "Calendly",
+        "Shopify",
+        "Assets, work orders and preventive maintenance",
+        "Purchasing, inventory and warehouses"
+      ]
+    },
+    {
+      "name": "Integrations and data",
+      "skills": [
+        "REST APIs",
+        "SOAP APIs",
+        "JSON",
+        "XML",
+        "Postman",
+        "Infor ION",
+        "Webhooks",
+        "OAuth 2.0",
+        "SQL queries",
+        "Log analysis",
+        "Reports and dashboards"
+      ]
+    },
+    {
+      "name": "Programming and automation",
+      "skills": [
+        "Python",
+        "SQL",
+        "C++",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Django",
+        "React",
+        "Next.js",
+        "Bootstrap",
+        "Git and GitHub",
+        "Workflow automation tools",
+        "AI tools"
+      ]
+    },
+    {
+      "name": "IT support and infrastructure",
+      "skills": [
+        "Active Directory",
+        "Microsoft 365",
+        "Azure",
+        "Windows, Linux and macOS",
+        "VMware",
+        "Docker",
+        "Kubernetes",
+        "Device imaging",
+        "Mobile devices",
+        "Audio-visual setups"
+      ]
+    },
+    {
+      "name": "Networking",
+      "skills": [
+        "TCP/IP",
+        "IP addressing and subnetting",
+        "VLANs",
+        "Routing and switching",
+        "DNS",
+        "DHCP",
+        "Network security policies"
+      ]
+    },
+    {
+      "name": "Service management",
+      "skills": [
+        "Incident, problem and service request handling",
+        "SLAs",
+        "Root cause analysis",
+        "Escalation",
+        "Documentation",
+        "User training",
+        "Basic risk management"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Technical Support Consultant",
+      "company": "E3 Corp",
+      "location": "Amman, Jordan",
+      "start": "05/2023",
+      "end": "Present",
+      "description": "Implementation and support of enterprise applications for government and private clients in Jordan, Saudi Arabia, Bahrain, the UAE and Iraq",
+      "bullets": [
+        {
+          "text": "Implement Infor EAM, LN and FSM for clients: run requirement workshops, map their processes to the system, configure modules, load data, test, and support go-live.",
+          "keywords": [
+            "ERP",
+            "implementation",
+            "functional consultant",
+            "requirements",
+            "business analysis",
+            "go-live",
+            "UAT"
+          ]
+        },
+        {
+          "text": "Configure and support asset management, work orders and preventive maintenance, as well as purchasing, inventory and warehouse modules.",
+          "keywords": [
+            "EAM",
+            "CMMS",
+            "maintenance",
+            "supply chain",
+            "procurement"
+          ]
+        },
+        {
+          "text": "Technical owner of the asset management system at King Hussein Cancer Center, handling configuration, issues and user support. Investigated why disposed assets were reverting to an installed status, traced the cause through the data and the system logic, and documented the findings.",
+          "keywords": [
+            "healthcare",
+            "ownership",
+            "troubleshooting",
+            "root cause",
+            "data analysis"
+          ]
+        },
+        {
+          "text": "Worked on an integration that pulls employee data from the MenaITech HR system into HxGN EAM over web services. Mapped the fields, tested with Postman, and fixed rejected records caused by missing master data such as departments.",
+          "keywords": [
+            "integration",
+            "API",
+            "web services",
+            "data mapping",
+            "HR",
+            "master data"
+          ]
+        },
+        {
+          "text": "Build automations and automated process flows from business requirements using in-system workflows, Python, SQL, APIs, webhooks and external workflow tools, cutting manual work for client teams.",
+          "keywords": [
+            "automation",
+            "python",
+            "scripting",
+            "workflow",
+            "low-code"
+          ]
+        },
+        {
+          "text": "Build reports and dashboards in Infor Birst and SQL to give managers a clear view of operations, assets and open issues.",
+          "keywords": [
+            "reporting",
+            "BI",
+            "analytics",
+            "dashboards",
+            "data"
+          ]
+        },
+        {
+          "text": "Handle support tickets within agreed SLAs, investigate issues through SQL queries, logs and API responses, fix root causes, and escalate to vendors with full details when needed.",
+          "keywords": [
+            "support",
+            "helpdesk",
+            "L2",
+            "L3",
+            "application support",
+            "ticketing",
+            "incident"
+          ]
+        },
+        {
+          "text": "Run version upgrades and new module rollouts, testing each change before it reaches users.",
+          "keywords": [
+            "upgrade",
+            "release",
+            "testing",
+            "change management",
+            "QA"
+          ]
+        },
+        {
+          "text": "Provide IT support: manage users and permissions in Active Directory, support Microsoft 365, Azure, Salesforce and payment tool users, Windows, Linux and macOS, image and prepare devices, support mobile devices, and set up audio-visual equipment for meetings and events.",
+          "keywords": [
+            "IT support",
+            "service desk",
+            "sysadmin",
+            "endpoint",
+            "desktop support"
+          ]
+        },
+        {
+          "text": "Train end users and key users, and write user guides, process documents and technical notes.",
+          "keywords": [
+            "training",
+            "documentation",
+            "technical writing",
+            "customer"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Network Engineer Intern",
+      "company": "Estarta Solutions",
+      "location": "Amman, Jordan",
+      "start": "02/2021",
+      "end": "11/2021",
+      "description": "",
+      "bullets": [
+        {
+          "text": "Configured routers and switches, VLANs, IP addressing and subnetting, and network security policies.",
+          "keywords": [
+            "networking",
+            "cisco",
+            "infrastructure"
+          ]
+        },
+        {
+          "text": "Completed 900+ hours of CCNA training covering routing, switching, network fundamentals and security.",
+          "keywords": [
+            "CCNA",
+            "networking"
+          ]
+        }
+      ]
+    }
+  ],
+  "credentials": [
+    {
+      "kind": "education",
+      "name": "B.Sc. in Computer and Information Systems",
+      "issuer": "Jordan University of Science and Technology",
+      "date": "2021"
+    },
+    {
+      "kind": "certification",
+      "name": "HxGN EAM Technical Certification",
+      "issuer": "Hexagon Asset Lifecycle Intelligence",
+      "date": "07/2024"
+    },
+    {
+      "kind": "certification",
+      "name": "HxGN EAM Functional Certification",
+      "issuer": "Hexagon Asset Lifecycle Intelligence",
+      "date": "08/2024"
+    },
+    {
+      "kind": "training",
+      "name": "Advanced Programming Scholarship (6 months)",
+      "issuer": "Abdulaziz Ghurair Scholarship Program",
+      "details": "Built full web applications with Python, Django and JavaScript"
+    },
+    {
+      "kind": "training",
+      "name": "CCNA Training Program (900+ hours)",
+      "issuer": "Estarta Solutions",
+      "date": "2021"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Arabic",
+      "level": "Native"
+    },
+    {
+      "name": "English",
+      "level": "Fluent"
+    }
+  ],
+  "facts": [
+    {
+      "key": "Work authorization",
+      "value": "Can work in Jordan without sponsorship; needs a visa / sponsorship for Europe and the UAE.",
+      "confirmed": false
+    },
+    {
+      "key": "Notice period",
+      "value": "Unknown - please fill in.",
+      "confirmed": false
+    },
+    {
+      "key": "Salary expectation",
+      "value": "Unknown - please fill in.",
+      "confirmed": false
+    }
+  ]
+}
