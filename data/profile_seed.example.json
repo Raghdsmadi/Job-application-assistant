@@ -311,18 +311,18 @@
       "salary_max": "9000",
       "currency": "AED",
       "period": "month",
-      "notes": "Currency assumed to be AED",
-      "confirmed": false
+      "notes": "",
+      "confirmed": true
     },
     {
       "region": "europe",
       "needs_visa": true,
-      "salary_min": null,
-      "salary_max": null,
+      "salary_min": "52000",
+      "salary_max": "60000",
       "currency": "EUR",
       "period": "year",
-      "notes": "Salary still to decide; depends on the country",
-      "confirmed": false
+      "notes": "Based on Germany: mid-level IT support pays about 50,000-65,000 EUR/year. EU Blue Card minimum from 1 Jan 2027: 48,108.60 EUR (shortage occupations such as IT) / 53,100 EUR (standard).",
+      "confirmed": true
     },
     {
       "region": "jordan",
