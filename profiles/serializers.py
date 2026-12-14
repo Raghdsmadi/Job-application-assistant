@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Credential, Experience, ExperienceBullet, Fact, Language, Profile, SkillGroup
+from .models import Credential, Experience, ExperienceBullet, Fact, Language, Profile, RegionPreference, SkillGroup
 
 
 class SkillGroupSerializer(serializers.ModelSerializer):
@@ -41,7 +41,14 @@ class FactSerializer(serializers.ModelSerializer):
         fields = ["id", "key", "value", "confirmed"]
 
 
+class RegionPreferenceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RegionPreference
+        fields = ["id", "region", "needs_visa", "salary_min", "salary_max", "currency", "period", "notes", "confirmed"]
+
+
 class ProfileSerializer(serializers.ModelSerializer):
+    regions = RegionPreferenceSerializer(many=True, read_only=True)
     skill_groups = SkillGroupSerializer(many=True, read_only=True)
     experiences = ExperienceSerializer(many=True, read_only=True)
     credentials = CredentialSerializer(many=True, read_only=True)

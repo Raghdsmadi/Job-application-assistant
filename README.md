@@ -12,6 +12,7 @@ It never applies to anything automatically, and it never invents experience: eve
 | **Fit check** | Hard blockers are checked first by deterministic rules: location and remote restrictions, visa / sponsorship / right to work, required years of experience, mandatory languages and certifications. The result is **Apply / Long shot / Skip** with short reasons, strengths and missing skills. |
 | **Tailored CV (.docx)** | A one-page CV in two layouts: a two-column design (maroon accent, Verdana headings, Arial body, sidebar with skills, education, certifications and languages, clickable LinkedIn/GitHub links) and a classic single-column layout. The most relevant experience bullets are picked and ordered for each job. If LibreOffice is installed, the CV is rendered and trimmed until it fits on one page. |
 | **Cover letter / email** | A draft grounded in the profile, with bracketed placeholders where only I can fill in the answer (for example, why this company). |
+| **Regions** | Every job is sorted into **Dubai / UAE**, **Europe**, **Jordan** or **Other / remote**. Each region has its own visa rule and salary expectation, so a "no sponsorship" post is a blocker abroad but not at home. The tracker has a tab per region. |
 | **Tracker** | One record per job: company, title, location, link, fit verdict, CV version, date applied, status (Saved / Applied / Interview / Rejected / Offer) and notes. |
 | **REST API** | Everything above is also available through Django REST Framework. |
 
@@ -46,7 +47,8 @@ It never applies to anything automatically, and it never invents experience: eve
 
 | Path | What it holds |
 |---|---|
-| `profiles/` | Profile models (skills, experience bullets, credentials, languages, facts) and the `seed_profile` command |
+| `profiles/` | Profile models (skills, experience bullets, credentials, languages, region preferences, facts) and the `seed_profile` command |
+| `jobs/regions.py` | Region definitions and location-based region detection |
 | `jobs/models.py` | `Job` (tracker record), `FitCheck`, `GeneratedDocument` |
 | `jobs/services/fitcheck.py` | Rule-based hard-blocker checks and skill matching; merges the optional LLM result |
 | `jobs/services/tailoring.py` | Picks and orders profile content for one job |
@@ -92,7 +94,7 @@ All endpoints need an authenticated user (session or basic auth).
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/jobs/?status=applied&verdict=apply` | List jobs |
+| `GET` | `/api/jobs/?region=uae&status=applied&verdict=apply` | List jobs |
 | `POST` | `/api/jobs/` | Create a job from `{"description": "..."}` and/or `{"url": "..."}`; runs the fit check |
 | `GET` `PATCH` `DELETE` | `/api/jobs/{id}/` | Read or update tracker fields (`status`, `date_applied`, `notes`, ...) |
 | `POST` | `/api/jobs/{id}/fit-check/` | Re-run the fit check |

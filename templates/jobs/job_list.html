@@ -7,21 +7,31 @@
   <h1>Tracker</h1>
   <a class="button" href="{% url 'job_new' %}">+ Add job</a>
 </div>
+<div class="tabs">
+  <a href="{% url 'job_list' %}" class="{% if not region %}active{% endif %}">All ({{ total }})</a>
+  {% for value, label, n in regions %}
+    <a href="?region={{ value }}" class="{% if region == value %}active{% endif %}">{{ label }} ({{ n }})</a>
+  {% endfor %}
+</div>
+{% if preference %}
+  <p class="muted small region-note">{{ preference.get_region_display }}: expected salary {{ preference.salary_display }} · {% if preference.needs_visa %}needs a visa{% else %}no visa needed{% endif %}{% if not preference.confirmed %} · <strong>not confirmed yet</strong>{% endif %}</p>
+{% endif %}
 <div class="filters">
-  <a href="{% url 'job_list' %}" class="{% if not status %}active{% endif %}">All</a>
+  <a href="?region={{ region }}" class="{% if not status %}active{% endif %}">All statuses</a>
   {% for value, label, n in statuses %}
-    <a href="?status={{ value }}" class="{% if status == value %}active{% endif %}">{{ label }} ({{ n }})</a>
+    <a href="?region={{ region }}&status={{ value }}" class="{% if status == value %}active{% endif %}">{{ label }} ({{ n }})</a>
   {% endfor %}
 </div>
 {% if jobs %}
 <table class="table">
-  <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Fit</th><th>Status</th><th>Applied</th><th>CV version</th></tr></thead>
+  <thead><tr><th>Role</th><th>Company</th><th>Location</th>{% if not region %}<th>Region</th>{% endif %}<th>Fit</th><th>Status</th><th>Applied</th><th>CV version</th></tr></thead>
   <tbody>
   {% for job in jobs %}
     <tr>
       <td><a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a></td>
       <td>{{ job.company }}</td>
       <td>{{ job.location|default:"-" }}</td>
+      {% if not region %}<td class="small">{{ job.get_region_display }}</td>{% endif %}
       <td>{% include "jobs/_verdict.html" with verdict=job.verdict %}</td>
       <td><span class="status {{ job.status }}">{{ job.get_status_display }}</span></td>
       <td>{{ job.date_applied|date:"d M Y"|default:"-" }}</td>

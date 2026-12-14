@@ -7,7 +7,16 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from profiles.models import Credential, Experience, ExperienceBullet, Fact, Language, Profile, SkillGroup
+from profiles.models import (
+    Credential,
+    Experience,
+    ExperienceBullet,
+    Fact,
+    Language,
+    Profile,
+    RegionPreference,
+    SkillGroup,
+)
 
 DEFAULT_PATHS = ["data/profile_seed.json", "data/profile_seed.example.json"]
 
@@ -38,7 +47,7 @@ class Command(BaseCommand):
 @transaction.atomic
 def load_profile(data: dict) -> Profile:
     Profile.objects.all().delete()
-    nested = {k: data.pop(k, []) for k in ("skill_groups", "experiences", "credentials", "languages", "facts")}
+    nested = {k: data.pop(k, []) for k in ("skill_groups", "experiences", "credentials", "languages", "facts", "regions")}
     profile = Profile.objects.create(**data)
     for i, group in enumerate(nested["skill_groups"]):
         SkillGroup.objects.create(profile=profile, order=i, **group)
@@ -53,4 +62,6 @@ def load_profile(data: dict) -> Profile:
         Language.objects.create(profile=profile, **lang)
     for fact in nested["facts"]:
         Fact.objects.create(profile=profile, **fact)
+    for pref in nested["regions"]:
+        RegionPreference.objects.create(profile=profile, **pref)
     return profile

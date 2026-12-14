@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 
 from profiles.models import Profile
 
+from .. import regions
+
 from . import llm
 from .profile_context import profile_as_text
 
@@ -139,20 +141,6 @@ LOCAL_ONLY = [
 
 REMOTE_RESTRICTED = r"remote[^.\n]{0,40}\((?:us|usa|uk|eu|europe|emea|canada)[^)]*only\)|remote[^.\n]{0,40}(?:us|usa|uk|canada)[- ]only"
 
-UAE = ["dubai", "abu dhabi", "sharjah", "uae", "united arab emirates"]
-EUROPE = [
-    "europe", "eu", "emea", "germany", "berlin", "munich", "hamburg", "frankfurt", "netherlands",
-    "amsterdam", "rotterdam", "the hague", "eindhoven", "belgium", "brussels", "france", "paris",
-    "spain", "madrid", "barcelona", "portugal", "lisbon", "italy", "milan", "rome", "ireland",
-    "dublin", "sweden", "stockholm", "denmark", "copenhagen", "norway", "oslo", "finland",
-    "helsinki", "poland", "warsaw", "krakow", "czech", "prague", "austria", "vienna",
-    "switzerland", "zurich", "geneva", "luxembourg", "estonia", "tallinn", "lithuania", "latvia",
-    "hungary", "budapest", "romania", "bucharest", "greece", "athens", "cyprus", "malta",
-    "united kingdom", "uk", "london", "manchester", "edinburgh",
-]
-REGION_ALIASES = {"europe": EUROPE, "dubai": UAE, "uae": UAE, "jordan": ["jordan", "amman"]}
-
-
 @dataclass
 class FitResult:
     verdict: str
@@ -182,17 +170,6 @@ def _profile_corpus(profile: Profile) -> str:
     return " ".join(parts).lower()
 
 
-def _location_matches(text: str, profile: Profile) -> bool:
-    text = text.lower()
-    places = set()
-    for target in profile.target_locations + profile.work_authorizations:
-        key = target.lower()
-        if key == "remote":  # remote roles are handled separately
-            continue
-        places.update(REGION_ALIASES.get(key, [key]))
-    return any(re.search(rf"\b{re.escape(p)}\b", text) for p in places)
-
-
 def required_years(text: str) -> int | None:
     """The largest minimum years of experience the post asks for, if any."""
     found = []
@@ -207,8 +184,11 @@ def required_years(text: str) -> int | None:
     return max(found) if found else None
 
 
-def check_rules(profile: Profile, title: str, location: str, text: str) -> FitResult:
+def check_rules(profile: Profile, title: str, location: str, text: str, region: str = "") -> FitResult:
     full = f"{title}\n{location}\n{text}"
+    region = region or regions.detect(location, f"{title}\n{text}")
+    pref = profile.region_preference(region)
+    needs_visa = pref.needs_visa if pref else profile.needs_sponsorship_abroad
     low = full.lower()
     blockers: list[str] = []
     concerns: list[str] = []
@@ -226,8 +206,7 @@ def check_rules(profile: Profile, title: str, location: str, text: str) -> FitRe
             strengths.append(f"Meets the {req}+ years of experience requirement.")
 
     # 2. Visa / sponsorship / right to work.
-    loc_is_authorized = any(a.lower() in low for a in profile.work_authorizations)
-    if profile.needs_sponsorship_abroad and not loc_is_authorized:
+    if needs_visa:
         for pattern in SPONSORSHIP_BLOCKERS:
             m = re.search(pattern, low)
             if m:
@@ -238,17 +217,15 @@ def check_rules(profile: Profile, title: str, location: str, text: str) -> FitRe
     is_remote = bool(re.search(r"\bremote\b|work from home|wfh|fully distributed", low))
     restricted = re.search(REMOTE_RESTRICTED, low)
     local_only = next((m for p in LOCAL_ONLY if (m := re.search(p, low))), None)
-    in_targets = _location_matches(f"{title} {location}", profile) or (
-        not location and _location_matches(text[:600], profile)
-    )
+    in_targets = pref is not None
     if restricted:
         blockers.append(f'Remote only within a region outside the profile: "{restricted.group(0)}".')
     elif local_only and not in_targets:
         blockers.append(f'Location: the post says "{local_only.group(0)}" and it is outside the target regions.')
-    elif local_only and not loc_is_authorized and profile.needs_sponsorship_abroad:
+    elif local_only and needs_visa:
         concerns.append(f'The post says "{local_only.group(0)}"; check whether relocating candidates are considered.')
     if in_targets:
-        strengths.append("Location is in a target region.")
+        strengths.append(f"Location is in a target region ({regions.label(region)}).")
     elif is_remote and not restricted:
         strengths.append("Remote role.")
     elif location and not local_only:
@@ -376,9 +353,11 @@ def check_with_llm(profile: Profile, title: str, company: str, location: str, te
     return data
 
 
-def run_fit_check(profile: Profile, title: str, company: str, location: str, text: str) -> FitResult:
+def run_fit_check(
+    profile: Profile, title: str, company: str, location: str, text: str, region: str = ""
+) -> FitResult:
     """Rules first; then, if available, merge the LLM's assessment on top."""
-    result = check_rules(profile, title, location, text)
+    result = check_rules(profile, title, location, text, region)
     if not llm.is_enabled():
         return result
     try:

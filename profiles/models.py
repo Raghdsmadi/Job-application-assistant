@@ -7,6 +7,9 @@ are surfaced to the owner for review instead of being used silently.
 
 from django.db import models
 
+from jobs.regions import CHOICES as REGION_CHOICES
+from jobs.regions import label as region_label
+
 
 class Profile(models.Model):
     full_name = models.CharField(max_length=120)
@@ -43,6 +46,7 @@ class Profile(models.Model):
         """Every fact still waiting for the owner's confirmation, as readable strings."""
         items = []
         for related, label in (
+            (self.regions, "Region"),
             (self.skill_groups, "Skill group"),
             (self.experiences, "Experience"),
             (self.credentials, "Education / certification"),
@@ -54,6 +58,9 @@ class Profile(models.Model):
         for bullet in ExperienceBullet.objects.filter(experience__profile=self, confirmed=False):
             items.append(f"Experience bullet: {bullet.text[:90]}")
         return items
+
+    def region_preference(self, region: str):
+        return self.regions.filter(region=region).first()
 
     def all_skills(self):
         return [skill for group in self.skill_groups.all() for skill in group.skills]
@@ -144,3 +151,34 @@ class Fact(models.Model):
 
     def __str__(self):
         return f"{self.key}: {self.value}"
+
+
+class RegionPreference(models.Model):
+    """Per-region settings: whether a visa is needed and the salary she expects there."""
+
+    PERIOD_CHOICES = [("month", "per month"), ("year", "per year")]
+
+    profile = models.ForeignKey(Profile, related_name="regions", on_delete=models.CASCADE)
+    region = models.CharField(max_length=20, choices=REGION_CHOICES)
+    needs_visa = models.BooleanField(default=True)
+    salary_min = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True)
+    salary_max = models.DecimalField(max_digits=10, decimal_places=0, null=True, blank=True)
+    currency = models.CharField(max_length=10, blank=True)
+    period = models.CharField(max_length=10, choices=PERIOD_CHOICES, default="month")
+    notes = models.CharField(max_length=300, blank=True)
+    confirmed = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.UniqueConstraint(fields=["profile", "region"], name="one_preference_per_region")]
+
+    def __str__(self):
+        return f"{region_label(self.region)}: {self.salary_display}"
+
+    @property
+    def salary_display(self):
+        if self.salary_min is None and self.salary_max is None:
+            return "salary not set"
+        low, high = self.salary_min, self.salary_max
+        amount = f"{low:,.0f}" if high in (None, low) else f"{low or 0:,.0f}-{high:,.0f}"
+        return f"{amount} {self.currency} {self.get_period_display()}".strip()

@@ -25,7 +25,9 @@ def _profile() -> Profile:
 
 def run_fit_check(job: Job) -> tuple[FitCheck, str]:
     """Returns the saved check and an LLM error message ('' if none)."""
-    result = fitcheck.run_fit_check(_profile(), job.title, job.company, job.location, job.description)
+    result = fitcheck.run_fit_check(
+        _profile(), job.title, job.company, job.location, job.description, region=job.region
+    )
     check = FitCheck.objects.create(
         job=job,
         verdict=result.verdict,

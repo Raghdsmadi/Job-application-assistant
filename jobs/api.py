@@ -26,7 +26,7 @@ class JobViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
-        for field in ("status", "verdict"):
+        for field in ("status", "verdict", "region"):
             if value := self.request.query_params.get(field):
                 qs = qs.filter(**{field: value})
         return qs

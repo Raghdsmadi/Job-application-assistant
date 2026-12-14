@@ -38,3 +38,7 @@ pre { white-space: pre-wrap; font: 13px/1.5 Arial, sans-serif; }
 .empty { padding: 2rem; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: 8px; }
 .danger-zone { text-align: right; }
 .errorlist { color: #b91c1c; margin: 0 0 .5rem; padding-left: 1rem; font-size: .85rem; }
+.tabs { display: flex; gap: .3rem; border-bottom: 2px solid var(--line); margin: .5rem 0 .8rem; flex-wrap: wrap; }
+.tabs a { padding: .5rem 1rem; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; font-weight: bold; }
+.tabs a.active { color: var(--maroon); border-bottom-color: var(--maroon); }
+.region-note { background: #f3eded; padding: .4rem .7rem; border-radius: 6px; }

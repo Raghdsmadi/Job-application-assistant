@@ -18,6 +18,13 @@ def profile_as_text(profile: Profile) -> str:
         f"Authorised to work without sponsorship in: {', '.join(profile.work_authorizations) or 'unknown'}",
         f"Needs sponsorship elsewhere: {'yes' if profile.needs_sponsorship_abroad else 'no'}",
         "",
+        "REGIONS (visa need and salary expectation):",
+        *[
+            f"- {r.get_region_display()}: needs visa: {'yes' if r.needs_visa else 'no'}; "
+            f"expected salary: {r.salary_display}{'' if r.confirmed else ' [UNCONFIRMED]'}"
+            for r in profile.regions.all()
+        ],
+        "",
         "SUMMARY:",
         profile.summary,
         "",

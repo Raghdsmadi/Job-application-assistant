@@ -10,9 +10,9 @@
   "years_experience": "3.5",
   "open_to_relocation": true,
   "target_locations": [
-    "Europe",
     "Dubai",
-    "UAE",
+    "Europe",
+    "Jordan",
     "Remote"
   ],
   "work_authorizations": [
@@ -294,18 +294,45 @@
   "facts": [
     {
       "key": "Work authorization",
-      "value": "Can work in Jordan without sponsorship; needs a visa / sponsorship for Europe and the UAE.",
-      "confirmed": false
+      "value": "Can work in Jordan without sponsorship; needs a visa for the UAE and Europe.",
+      "confirmed": true
     },
     {
       "key": "Notice period",
-      "value": "Unknown - please fill in.",
+      "value": "2 weeks",
+      "confirmed": true
+    }
+  ],
+  "regions": [
+    {
+      "region": "uae",
+      "needs_visa": true,
+      "salary_min": "8000",
+      "salary_max": "9000",
+      "currency": "AED",
+      "period": "month",
+      "notes": "Currency assumed to be AED",
       "confirmed": false
     },
     {
-      "key": "Salary expectation",
-      "value": "Unknown - please fill in.",
+      "region": "europe",
+      "needs_visa": true,
+      "salary_min": null,
+      "salary_max": null,
+      "currency": "EUR",
+      "period": "year",
+      "notes": "Salary still to decide; depends on the country",
       "confirmed": false
+    },
+    {
+      "region": "jordan",
+      "needs_visa": false,
+      "salary_min": "850",
+      "salary_max": null,
+      "currency": "JOD",
+      "period": "month",
+      "notes": "",
+      "confirmed": true
     }
   ]
 }

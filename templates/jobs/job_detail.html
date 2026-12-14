@@ -4,7 +4,7 @@
 <div class="row-between">
   <div>
     <h1>{{ job.title }}</h1>
-    <p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.url %} · <a href="{{ job.url }}" target="_blank" rel="noopener">Open post</a>{% endif %}</p>
+    <p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %} · {{ job.get_region_display }}{% if job.url %} · <a href="{{ job.url }}" target="_blank" rel="noopener">Open post</a>{% endif %}</p>
   </div>
   {% include "jobs/_verdict.html" with verdict=job.verdict %}
 </div>
@@ -15,6 +15,9 @@
       <h2>Fit check</h2>
       <form method="post" action="{% url 'job_fit_check' job.pk %}">{% csrf_token %}<button class="button ghost">Re-run</button></form>
     </div>
+    {% if preference %}
+      <p class="small region-note">{{ preference.get_region_display }}: your expected salary is <strong>{{ preference.salary_display }}</strong> · {% if preference.needs_visa %}needs a visa{% else %}no visa needed{% endif %}</p>
+    {% endif %}
     {% if check %}
       <p><strong>{{ check.summary }}</strong></p>
       <p class="muted small">Skill match {{ check.score }}% · {{ check.get_method_display }} · {{ check.created_at|date:"d M Y H:i" }}</p>
@@ -63,6 +66,7 @@
       <label>Title {{ form.title }}</label>
       <label>Company {{ form.company }}</label>
       <label>Location {{ form.location }}</label>
+      <label>Region {{ form.region }}</label>
     </div>
     <label>Notes {{ form.notes }}</label>
     {{ form.errors }}

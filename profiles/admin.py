@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Credential, Experience, ExperienceBullet, Fact, Language, Profile, SkillGroup
+from .models import Credential, Experience, ExperienceBullet, Fact, Language, Profile, RegionPreference, SkillGroup
 
 
 class SkillGroupInline(admin.TabularInline):
@@ -18,6 +18,11 @@ class LanguageInline(admin.TabularInline):
     extra = 0
 
 
+class RegionInline(admin.TabularInline):
+    model = RegionPreference
+    extra = 0
+
+
 class FactInline(admin.TabularInline):
     model = Fact
     extra = 0
@@ -25,7 +30,7 @@ class FactInline(admin.TabularInline):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    inlines = [SkillGroupInline, CredentialInline, LanguageInline, FactInline]
+    inlines = [RegionInline, SkillGroupInline, CredentialInline, LanguageInline, FactInline]
 
 
 class BulletInline(admin.TabularInline):

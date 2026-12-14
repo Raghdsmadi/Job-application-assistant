@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .. import regions
 from ..models import Job
 from . import intake
 
@@ -23,4 +24,5 @@ def create_job(url: str = "", description: str = "", title: str = "", company: s
         title=title or "Untitled role",
         company=company or "Unknown company",
         location=location,
+        region=regions.detect(location, f"{title}\n{description}"),
     )

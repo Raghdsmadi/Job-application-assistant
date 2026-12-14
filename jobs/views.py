@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from profiles.models import Profile
 
 from .forms import CVForm, JobIntakeForm, LetterForm, TrackerForm
+from . import regions
 from .models import Job
 from .services import intake, workflow
 from .services.jobs import create_job
@@ -29,19 +30,26 @@ def owner_only(view):
 
 @owner_only
 def job_list(request):
-    jobs = Job.objects.all()
-    status = request.GET.get("status")
-    if status:
-        jobs = jobs.filter(status=status)
-    counts = dict(Job.objects.values_list("status").annotate(n=Count("id")))
+    """The tracker, split into Dubai / Europe / Jordan / other tabs."""
+    region = request.GET.get("region", "")
+    status = request.GET.get("status", "")
+    in_region = Job.objects.filter(region=region) if region else Job.objects.all()
+    jobs = in_region.filter(status=status) if status else in_region
+    region_counts = dict(Job.objects.values_list("region").annotate(n=Count("id")))
+    status_counts = dict(in_region.values_list("status").annotate(n=Count("id")))
+    profile = Profile.get_active()
     return render(
         request,
         "jobs/job_list.html",
         {
             "jobs": jobs,
+            "region": region,
             "status": status,
-            "statuses": [(value, label, counts.get(value, 0)) for value, label in Job.Status.choices],
-            "profile": Profile.get_active(),
+            "regions": [(value, label, region_counts.get(value, 0)) for value, label in regions.CHOICES],
+            "total": sum(region_counts.values()),
+            "statuses": [(value, label, status_counts.get(value, 0)) for value, label in Job.Status.choices],
+            "preference": profile.region_preference(region) if profile and region else None,
+            "profile": profile,
         },
     )
 
@@ -78,6 +86,7 @@ def job_detail(request, pk):
             "job": job,
             "form": form,
             "check": job.latest_fit_check,
+            "preference": profile.region_preference(job.region) if (profile := Profile.get_active()) else None,
             "documents": job.documents.all(),
             "cv_form": CVForm(),
             "letter_form": LetterForm(),

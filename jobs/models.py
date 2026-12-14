@@ -2,6 +2,8 @@
 
 from django.db import models
 
+from . import regions
+
 
 class Job(models.Model):
     class Status(models.TextChoices):
@@ -19,6 +21,7 @@ class Job(models.Model):
     title = models.CharField(max_length=200)
     company = models.CharField(max_length=200)
     location = models.CharField(max_length=200, blank=True)
+    region = models.CharField(max_length=20, choices=regions.CHOICES, default=regions.OTHER)
     url = models.URLField(max_length=500, blank=True)
     description = models.TextField(help_text="The full job post text.")
 
