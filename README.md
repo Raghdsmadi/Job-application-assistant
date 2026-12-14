@@ -63,8 +63,8 @@ It never applies to anything automatically, and it never invents experience: eve
 Requires Python 3.12+.
 
 ```bash
-git clone https://github.com/Raghdsmadi/job-application-assistant.git
-cd job-application-assistant
+git clone https://github.com/Raghdsmadi/Job-application-assistant.git
+cd Job-application-assistant
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
