@@ -23,10 +23,11 @@ class JobIntakeForm(forms.Form):
 class TrackerForm(forms.ModelForm):
     class Meta:
         model = Job
-        fields = ["title", "company", "location", "region", "url", "status", "date_applied", "notes"]
+        fields = ["title", "company", "location", "region", "url", "status", "date_applied", "notes", "description"]
         widgets = {
             "date_applied": forms.DateInput(attrs={"type": "date"}),
             "notes": forms.Textarea(attrs={"rows": 4}),
+            "description": forms.Textarea(attrs={"rows": 10}),
         }
 
 

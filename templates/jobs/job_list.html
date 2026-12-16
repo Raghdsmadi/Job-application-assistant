@@ -5,9 +5,14 @@
 {% endif %}
 <div class="row-between">
   <h1>Tracker</h1>
-  <a class="button" href="{% url 'job_new' %}">+ Add job</a>
+  <div class="actions">
+    <form method="post" action="{% url 'find_jobs' %}" class="inline-form">{% csrf_token %}<button class="button">Find jobs now</button></form>
+    <a class="button ghost" href="{% url 'job_new' %}">+ Add job</a>
+  </div>
 </div>
+<p class="muted small">Automatic search: {% if sources %}{{ sources|join:", " }}{% else %}no sources set up{% endif %}{% if last_run %} · last run {{ last_run.started_at|timesince }} ago ({{ last_run.added }} new, {{ last_run.matches }} worth a look){% endif %} · <a href="{% url 'admin:jobs_searchquery_changelist' %}">search settings</a></p>
 <div class="tabs">
+  <a href="?region=new" class="{% if region == 'new' %}active{% endif %} new-tab">New matches ({{ new_count }})</a>
   <a href="{% url 'job_list' %}" class="{% if not region %}active{% endif %}">All ({{ total }})</a>
   {% for value, label, n in regions %}
     <a href="?region={{ value }}" class="{% if region == value %}active{% endif %}">{{ label }} ({{ n }})</a>
@@ -28,7 +33,7 @@
   <tbody>
   {% for job in jobs %}
     <tr>
-      <td><a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a></td>
+      <td>{% if job.is_new %}<span class="dot" title="New"></span>{% endif %}<a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a>{% if job.source != "manual" %}<div class="muted small">via {{ job.source|title }}{% if job.posted_at %} · {{ job.posted_at|timesince }} ago{% endif %}{% if job.salary %} · {{ job.salary }}{% endif %}</div>{% endif %}</td>
       <td>{{ job.company }}</td>
       <td>{{ job.location|default:"-" }}</td>
       {% if not region %}<td class="small">{{ job.get_region_display }}</td>{% endif %}

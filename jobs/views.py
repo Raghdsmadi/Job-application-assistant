@@ -6,14 +6,16 @@ from django.contrib.auth.views import redirect_to_login
 from django.db.models import Count
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from profiles.models import Profile
 
 from .forms import CVForm, JobIntakeForm, LetterForm, TrackerForm
 from . import regions
-from .models import GeneratedDocument, Job
-from .services import intake, workflow
+from .models import DiscoveryRun, GeneratedDocument, Job
+from .services import discovery, intake, workflow
+from .sources import enabled_sources
 from .services.jobs import create_job
 
 
@@ -34,7 +36,11 @@ def job_list(request):
     """The tracker, split into Dubai / Europe / Jordan / other tabs."""
     region = request.GET.get("region", "")
     status = request.GET.get("status", "")
-    in_region = Job.objects.filter(region=region) if region else Job.objects.all()
+    new_only = region == "new"
+    if new_only:
+        in_region = Job.objects.filter(is_new=True, verdict__in=["apply", "long_shot"])
+    else:
+        in_region = Job.objects.filter(region=region) if region else Job.objects.all()
     jobs = in_region.filter(status=status) if status else in_region
     region_counts = dict(Job.objects.values_list("region").annotate(n=Count("id")))
     status_counts = dict(in_region.values_list("status").annotate(n=Count("id")))
@@ -49,8 +55,11 @@ def job_list(request):
             "regions": [(value, label, region_counts.get(value, 0)) for value, label in regions.CHOICES],
             "total": sum(region_counts.values()),
             "statuses": [(value, label, status_counts.get(value, 0)) for value, label in Job.Status.choices],
-            "preference": profile.region_preference(region) if profile and region else None,
+            "preference": profile.region_preference(region) if profile and region and not new_only else None,
             "profile": profile,
+            "new_count": Job.objects.filter(is_new=True, verdict__in=["apply", "long_shot"]).count(),
+            "last_run": DiscoveryRun.objects.first(),
+            "sources": [s.label for s in enabled_sources()],
         },
     )
 
@@ -75,6 +84,9 @@ def job_new(request):
 @owner_only
 def job_detail(request, pk):
     job = get_object_or_404(Job, pk=pk)
+    if job.is_new and request.method == "GET":
+        job.is_new = False
+        job.save(update_fields=["is_new"])
     form = TrackerForm(request.POST or None, instance=job)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -154,3 +166,14 @@ def document_download(request, pk):
     except FileNotFoundError as exc:
         raise Http404("File missing") from exc
     return FileResponse(handle, as_attachment=True, filename=doc.filename)
+
+
+@owner_only
+@require_POST
+def find_jobs(request):
+    report = discovery.run()
+    msg = f"Searched {', '.join(s.label for s in enabled_sources())}: {report.added} new jobs, {report.matches} worth a look."
+    messages.success(request, msg)
+    for error in report.errors[:3]:
+        messages.warning(request, error)
+    return redirect(f"{reverse('job_list')}?region=new")

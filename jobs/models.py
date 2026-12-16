@@ -25,6 +25,12 @@ class Job(models.Model):
     url = models.URLField(max_length=500, blank=True)
     description = models.TextField(help_text="The full job post text.")
 
+    source = models.CharField(max_length=20, default="manual", help_text="manual, or the job source it came from")
+    external_id = models.CharField(max_length=200, blank=True)
+    posted_at = models.DateTimeField(null=True, blank=True)
+    salary = models.CharField(max_length=120, blank=True)
+    is_new = models.BooleanField(default=False, help_text="Found automatically and not opened yet.")
+
     verdict = models.CharField(max_length=20, choices=Verdict.choices, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.SAVED)
     date_applied = models.DateField(null=True, blank=True)
@@ -35,6 +41,13 @@ class Job(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source", "external_id"],
+                condition=~models.Q(external_id=""),
+                name="unique_external_job",
+            )
+        ]
 
     def __str__(self):
         return f"{self.title} at {self.company}"
@@ -96,3 +109,37 @@ class GeneratedDocument(models.Model):
 
     def __str__(self):
         return self.filename
+
+
+class SearchQuery(models.Model):
+    """What the daily job search looks for in each region."""
+
+    region = models.CharField(max_length=20, choices=regions.CHOICES)
+    keywords = models.CharField(
+        max_length=300, help_text="Comma-separated job titles or skills, e.g. application support, ERP consultant"
+    )
+    location = models.CharField(max_length=120, blank=True, help_text="City or country passed to the source")
+    enabled = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["region", "id"]
+        verbose_name_plural = "search queries"
+
+    def __str__(self):
+        return f"{self.get_region_display()}: {self.keywords}"
+
+
+class DiscoveryRun(models.Model):
+    """One run of the automatic search, for the history shown in the app."""
+
+    started_at = models.DateTimeField(auto_now_add=True)
+    found = models.PositiveIntegerField(default=0)
+    added = models.PositiveIntegerField(default=0)
+    matches = models.PositiveIntegerField(default=0)
+    errors = models.JSONField(default=list)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.started_at:%Y-%m-%d %H:%M}: {self.added} new, {self.matches} matches"

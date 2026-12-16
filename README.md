@@ -8,6 +8,7 @@ It never applies to anything automatically, and it never invents experience: eve
 
 | | |
 |---|---|
+| **Automatic job search** | Once a day (or on **Find jobs now**) the app queries official job APIs for each region, saves new posts, fit-checks them and lists the promising ones under **New matches**. Sources: Jooble (UAE), Adzuna and Arbeitnow (Germany), Remotive (remote roles open to the Middle East / worldwide). No site that forbids automated access is scraped. Search terms per region are editable in the admin. |
 | **Job intake** | Paste a job post, or a link to it. Title, company and location are filled in automatically when possible. |
 | **Fit check** | Hard blockers are checked first by deterministic rules: location and remote restrictions, visa / sponsorship / right to work, required years of experience, mandatory languages and certifications. The result is **Apply / Long shot / Skip** with short reasons, strengths and missing skills. |
 | **Tailored CV (.docx)** | A one-page CV in two layouts: a two-column design (maroon accent, Verdana headings, Arial body, sidebar with skills, education, certifications and languages, clickable LinkedIn/GitHub links) and a classic single-column layout. The most relevant experience bullets are picked and ordered for each job. If LibreOffice is installed, the CV is rendered and trimmed until it fits on one page. |
@@ -49,6 +50,8 @@ It never applies to anything automatically, and it never invents experience: eve
 |---|---|
 | `profiles/` | Profile models (skills, experience bullets, credentials, languages, region preferences, facts) and the `seed_profile` command |
 | `jobs/regions.py` | Region definitions and location-based region detection |
+| `jobs/sources/` | One module per job API (Jooble, Adzuna, Arbeitnow, Remotive) returning a common `JobLead` |
+| `jobs/services/discovery.py` | The daily search: query sources, de-duplicate, store and fit-check new jobs |
 | `jobs/models.py` | `Job` (tracker record), `FitCheck`, `GeneratedDocument` |
 | `jobs/services/fitcheck.py` | Rule-based hard-blocker checks and skill matching; merges the optional LLM result |
 | `jobs/services/tailoring.py` | Picks and orders profile content for one job |
@@ -83,6 +86,10 @@ The profile is edited in the Django admin (`/admin/`). `data/profile_seed.json` 
 ### Optional: LLM features
 
 Set `ANTHROPIC_API_KEY` in `.env` to turn on the richer fit check, the tailored summary and drafted letters. Without a key every feature still works using the rule-based fallback. `LLM_MODEL` and `LLM_EFFORT` can be changed in `.env`.
+
+### Optional: automatic job search keys
+
+Arbeitnow and Remotive need no key. For Dubai/UAE jobs get a free [Jooble API key](https://jooble.org/api/about) (`JOOBLE_KEY_UAE`); for more German jobs get a free [Adzuna key](https://developer.adzuna.com/) (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`). Run the search with `python manage.py discover_jobs`, and schedule that command daily (cron, or a PythonAnywhere scheduled task).
 
 ### Optional: one-page check
 

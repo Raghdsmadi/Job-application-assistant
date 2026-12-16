@@ -354,11 +354,17 @@ def check_with_llm(profile: Profile, title: str, company: str, location: str, te
 
 
 def run_fit_check(
-    profile: Profile, title: str, company: str, location: str, text: str, region: str = ""
+    profile: Profile,
+    title: str,
+    company: str,
+    location: str,
+    text: str,
+    region: str = "",
+    use_llm: bool | None = None,
 ) -> FitResult:
-    """Rules first; then, if available, merge the LLM's assessment on top."""
+    """Rules first; then, if available (and not turned off), merge the LLM's assessment on top."""
     result = check_rules(profile, title, location, text, region)
-    if not llm.is_enabled():
+    if use_llm is False or not llm.is_enabled():
         return result
     try:
         data = check_with_llm(profile, title, company, location, text)

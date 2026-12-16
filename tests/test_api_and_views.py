@@ -87,7 +87,7 @@ class ViewTests(TestCase):
         job = Job.objects.create(title="T", company="C", description="text")
         resp = self.client.post(
             reverse("job_detail", args=[job.pk]),
-            {"title": "T", "company": "C", "status": "interview", "location": "", "region": "other", "url": "", "notes": "Call on Monday"},
+            {"title": "T", "company": "C", "status": "interview", "location": "", "region": "other", "description": "text", "url": "", "notes": "Call on Monday"},
         )
         self.assertEqual(resp.status_code, 302)
         job.refresh_from_db()

@@ -110,6 +110,13 @@ LLM_ENABLED = env_bool("LLM_ENABLED", bool(os.getenv("ANTHROPIC_API_KEY")))
 LLM_MODEL = os.getenv("LLM_MODEL", "claude-opus-5-5")
 LLM_EFFORT = os.getenv("LLM_EFFORT", "medium")
 
+# Job sources (free keys). Sources without keys are skipped.
+JOOBLE_KEY_UAE = os.getenv("JOOBLE_KEY_UAE", "")
+ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
+ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
+ADZUNA_COUNTRY = os.getenv("ADZUNA_COUNTRY", "de")
+DISCOVERY_MAX_AGE_DAYS = int(os.getenv("DISCOVERY_MAX_AGE_DAYS", "21"))
+
 # Login is required whenever the app is deployed (DEBUG off); locally it is optional.
 REQUIRE_LOGIN = env_bool("REQUIRE_LOGIN", not DEBUG)
 LOGIN_URL = "/admin/login/"

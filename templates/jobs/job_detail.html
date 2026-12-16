@@ -4,7 +4,8 @@
 <div class="row-between">
   <div>
     <h1>{{ job.title }}</h1>
-    <p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %} · {{ job.get_region_display }}{% if job.url %} · <a href="{{ job.url }}" target="_blank" rel="noopener">Open post</a>{% endif %}</p>
+    <p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %} · {{ job.get_region_display }}{% if job.url %} · <a href="{{ job.url }}" target="_blank" rel="noopener">Open post</a>{% endif %}{% if job.source != "manual" %} · found via {{ job.source|title }}{% endif %}{% if job.salary %} · {{ job.salary }}{% endif %}</p>
+    {% if job.source == "adzuna" or job.source == "jooble" %}<p class="small muted">This source only gives a short summary of the post. For a more accurate fit check and CV, open the post, paste the full text under "Job post text" below, save, and re-run the fit check.</p>{% endif %}
   </div>
   {% include "jobs/_verdict.html" with verdict=job.verdict %}
 </div>
@@ -69,12 +70,12 @@
       <label>Region {{ form.region }}</label>
     </div>
     <label>Notes {{ form.notes }}</label>
+    <details><summary>Job post text</summary><label>{{ form.description }}</label></details>
     {{ form.errors }}
     <button class="button">Save</button>
   </form>
 </section>
 
-<details class="card"><summary>Job post text</summary><pre>{{ job.description }}</pre></details>
 
 <form method="post" action="{% url 'job_delete' job.pk %}" class="danger-zone">{% csrf_token %}<button class="button ghost red">Delete this job</button></form>
 {% endblock %}
