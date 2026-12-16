@@ -70,16 +70,20 @@ def strip_html(text: str) -> str:
 
 
 def parse_date(value) -> datetime | None:
+    """Parse a timestamp or ISO string into an aware UTC datetime."""
+    from datetime import timezone
+
     if not value:
         return None
     if isinstance(value, (int, float)):
-        from datetime import timezone
-
         return datetime.fromtimestamp(value, tz=timezone.utc)
     try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError:
         return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
 
 
 def matches_keywords(text: str, keywords: str) -> bool:

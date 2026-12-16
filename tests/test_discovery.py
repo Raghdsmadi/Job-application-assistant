@@ -140,3 +140,11 @@ class SourceParsingTests(TestCase):
         with mock.patch.object(Remotive, "get_json", return_value=payload):
             leads = Remotive().search("support", "", regions.OTHER)
         self.assertEqual([l.external_id for l in leads], ["1"])
+
+
+class ParseDateTests(TestCase):
+    def test_naive_iso_string_becomes_aware(self):
+        from jobs.sources.base import parse_date
+
+        value = parse_date("2026-12-10T08:30:00")
+        self.assertIsNotNone(value.tzinfo)
